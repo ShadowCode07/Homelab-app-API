@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+.env
+.git/
+.github/
+.idea/
+.vs/
+.sonarqube/
+HomelabAPI.Tests/
