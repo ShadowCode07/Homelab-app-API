@@ -91,12 +91,8 @@ jobs:
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.cs.opencover.reportsPaths="**/TestResults/*/coverage.opencover.xml" \
-<<<<<<< HEAD
-            /d:sonar.exclusions="**/Migrations/**"
-=======
             /d:sonar.exclusions="**/Migrations/**" \
             /d:sonar.qualitygate.wait=true   # fail this job (and block delivery) when the quality gate fails
->>>>>>> 7afa7f0 (fix regex timout and harden pipeline)
 
           dotnet build HomelabAPI.sln --configuration Release --no-incremental
 
