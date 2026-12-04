@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 AS build
+WORKDIR /src
+
+COPY HomelabAPI.Core/HomelabAPI.Core.csproj                     HomelabAPI.Core/
+COPY HomelabAPI.Application/HomelabAPI.Application.csproj       HomelabAPI.Application/
+COPY HomelabAPI.Infrastructure/HomelabAPI.Infrastructure.csproj HomelabAPI.Infrastructure/
+COPY HomelabAPI.Presentation/HomelabAPI.Presentation.csproj     HomelabAPI.Presentation/
+
+RUN dotnet restore HomelabAPI.Presentation/HomelabAPI.Presentation.csproj
+
+COPY . .
+RUN dotnet publish HomelabAPI.Presentation/HomelabAPI.Presentation.csproj \
+    -c Release --no-restore -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+WORKDIR /app
+COPY --from=build /app/publish .
+
+EXPOSE 8080
+USER app
+ENTRYPOINT ["dotnet", "HomelabAPI.Presentation.dll"]

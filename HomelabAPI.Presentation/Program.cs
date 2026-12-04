@@ -67,8 +67,6 @@ namespace HomelabAPI.Presentation
 
             app.UseHttpsRedirection();
 
-            app.UseHttpsRedirection();
-
             app.UseCors("AllowFrontend");
 
             app.UseAuthorization();
