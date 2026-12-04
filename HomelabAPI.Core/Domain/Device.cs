@@ -13,7 +13,8 @@ namespace HomelabAPI.Core.Domain
         public const int IpAddressMaxLength = 45;
         private static readonly Regex HostnameRegex = new(
             @"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))*$",
-            RegexOptions.Compiled);
+            RegexOptions.Compiled,
+            TimeSpan.FromMilliseconds(100));
 
         public Guid Id { get; }
         public string Name { get; private set; }
@@ -82,7 +83,17 @@ namespace HomelabAPI.Core.Domain
         public static bool IsValidHostname(string hostname)
         {
             var trimmed = hostname.Trim();
-            return trimmed.Length <= HostnameMaxLength && HostnameRegex.IsMatch(trimmed);
+            if (trimmed.Length > HostnameMaxLength)
+                return false;
+
+            try
+            {
+                return HostnameRegex.IsMatch(trimmed);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
         }
 
         public static bool IsValidIpAddress(string ipAddress)
