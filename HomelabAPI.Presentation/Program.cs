@@ -29,10 +29,12 @@ namespace HomelabAPI.Presentation
 
             builder.Services.AddScoped<IDeviceRepository, DeviceRepository>();
             builder.Services.AddScoped<IDeviceGroupRepository, DeviceGroupRepository>();
+            builder.Services.AddScoped<ITelemetryRepository, TelemetryRepository>();
 
             builder.Services.AddScoped<IDeviceService, DeviceService>();
             builder.Services.AddScoped<IDeviceGroupService, DeviceGroupService>();
             builder.Services.AddScoped<IDeviceStatusService, DeviceStatusService>();
+            builder.Services.AddScoped<ITelemetryService, TelemetryService>();
             
             builder.Services.AddHostedService<MqttStatusListener>();
 

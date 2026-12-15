@@ -1,6 +1,7 @@
 ﻿using HomelabAPI.Core.Domain;
 using HomelabAPI.Infrastructure.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HomelabAPI.Infrastructure.Data
 {
@@ -12,6 +13,7 @@ namespace HomelabAPI.Infrastructure.Data
 
         public DbSet<DeviceEntity> Devices { get; set; }
         public DbSet<DeviceGroupEntity> DeviceGroups { get; set; }
+        public DbSet<TelemetrySampleEntity> TelemetrySamples { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,6 +56,22 @@ namespace HomelabAPI.Infrastructure.Data
                     .HasMaxLength(DeviceGroup.DescriptionMaxLength);
 
                 group.HasData(DeviceGroupSeed.Groups);
+            });
+
+            modelBuilder.Entity<TelemetrySampleEntity>(sample =>
+            {
+                sample.OwnsMany(s => s.Disks, disks =>
+                {
+                    disks.ToJson();
+                    disks.Property(d => d.Path);
+                });
+
+                sample.HasOne(s => s.Device)
+                    .WithMany()
+                    .HasForeignKey(d => d.DeviceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                sample.HasIndex(s => new { s.DeviceId, s.Timestamp });
             });
         }
     }

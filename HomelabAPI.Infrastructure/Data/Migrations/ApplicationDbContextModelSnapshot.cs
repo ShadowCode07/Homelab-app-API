@@ -22,7 +22,7 @@ namespace HomelabAPI.Infrastructure.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("HomelabAPI.Core.Entities.Device", b =>
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.DeviceEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -122,7 +122,7 @@ namespace HomelabAPI.Infrastructure.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("HomelabAPI.Core.Entities.DeviceGroup", b =>
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.DeviceGroupEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -171,9 +171,40 @@ namespace HomelabAPI.Infrastructure.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("HomelabAPI.Core.Entities.Device", b =>
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.TelemetrySampleEntity", b =>
                 {
-                    b.HasOne("HomelabAPI.Core.Entities.DeviceGroup", "DeviceGroup")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double?>("CpuPercent")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("MemoryAvailableBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("MemoryTotalBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UptimeSeconds")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId", "Timestamp");
+
+                    b.ToTable("TelemetrySamples");
+                });
+
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.DeviceEntity", b =>
+                {
+                    b.HasOne("HomelabAPI.Infrastructure.Data.Entities.DeviceGroupEntity", "DeviceGroup")
                         .WithMany("Devices")
                         .HasForeignKey("DeviceGroupId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -181,7 +212,49 @@ namespace HomelabAPI.Infrastructure.Data.Migrations
                     b.Navigation("DeviceGroup");
                 });
 
-            modelBuilder.Entity("HomelabAPI.Core.Entities.DeviceGroup", b =>
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.TelemetrySampleEntity", b =>
+                {
+                    b.HasOne("HomelabAPI.Infrastructure.Data.Entities.DeviceEntity", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("HomelabAPI.Infrastructure.Data.Entities.DiskUsageEntity", "Disks", b1 =>
+                        {
+                            b1.Property<Guid>("TelemetrySampleEntityId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            b1.Property<long>("AvailableBytes")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Path")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<long>("TotalBytes")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("TelemetrySampleEntityId", "Id");
+
+                            b1.ToTable("TelemetrySamples");
+
+                            b1.ToJson("Disks");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TelemetrySampleEntityId");
+                        });
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Disks");
+                });
+
+            modelBuilder.Entity("HomelabAPI.Infrastructure.Data.Entities.DeviceGroupEntity", b =>
                 {
                     b.Navigation("Devices");
                 });
